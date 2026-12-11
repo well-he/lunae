@@ -36,6 +36,7 @@ npm install
 npm run dev          # http://localhost:5173
 npm run build        # 生产构建（含类型检查），输出 dist/
 npm run preview      # 本地预览生产包
+npm run docker:up    # 或用 Docker 生产部署到 http://localhost:8081
 ```
 
 > 本地加密依赖 Web Crypto，必须通过 **HTTPS 或 localhost** 打开；用局域网 HTTP 地址访问会提示「本地加密存储不可用」。
@@ -131,16 +132,63 @@ node scripts/print-shot.mjs # 打印版报告截图
 # PWA（需先 npm run build && npm run preview -- --port 4173）
 node scripts/pwa-check.mjs  # manifest、图标、SW、离线加载
 node scripts/pwa-offline-home.mjs  # 完成引导后，离线打开首页 / 统计 / 发现
+
+# 已部署站点冒烟检查（默认 http://localhost:8081）
+node scripts/deploy-check.mjs
 ```
 
 `verify.mjs` 覆盖的断言包括：周期环无障碍文案、日历实际/预测/排卵/易孕标记、补记合并、记录持久化、结束经期、3 个 ECharts 图表、深夜主题、IndexedDB 中无明文备注、密钥类型为 `CryptoKey`、备份恢复、CSV、PDF 文件头、引导流程、删除后数据为空等。
 
 ## 部署
 
-1. `npm run build`，将 `dist/` 部署到任意静态托管（Cloudflare Pages / Vercel / Netlify）。
-2. 配置 SPA fallback（所有路径回退 `index.html`），并确保站点启用 HTTPS。
-3. PWA 的 scope 为 `/`；如部署在子路径，需要同步修改 `vite.config.ts` 中的 `base` 与 manifest 的 `start_url` / `scope`。
-4. 首次使用引导会请求持久化存储；建议同时提示用户定期在「备份与数据」导出备份。
+项目是纯静态 PWA，没有后端；记录只存在用户浏览器的 IndexedDB 中。部署只需要托管 `dist/`，并配置 SPA 路由回退与 HTTPS。
+
+### 本机 Docker（当前已部署）
+
+```bash
+npm run docker:up      # 等价于 docker compose up -d --build
+# 打开 http://localhost:8081
+npm run docker:logs    # 查看容器日志
+npm run docker:down    # 停止并移除容器
+```
+
+- 镜像：`lunae:1.0.0`，基于 `nginx:alpine`，直接托管宿主机构建好的 `dist/`（`docker:up` 会先执行 `npm run build`）。
+- 这种方式不依赖 Node 构建镜像，内网/离线环境只需提前准备 `nginx:alpine`。
+- Nginx 配置见 [`deploy/nginx.conf`](./deploy/nginx.conf)：SPA fallback、gzip、静态资源长期缓存、`index.html`/`sw.js` 不缓存、CSP 与安全响应头。
+- 容器无持久化卷：经期数据在用户浏览器里，不在服务器上，重建容器不会丢用户数据。
+
+### Vercel
+
+仓库已包含 [`vercel.json`](./vercel.json)（构建命令、输出目录、filesystem + SPA 回退、缓存与安全头）：
+
+```bash
+npx vercel --prod
+```
+
+或在 Vercel 控制台导入仓库，Framework 选择 Vite，Build Command `npm run build`，Output Directory `dist`。
+
+### Netlify
+
+仓库已包含 [`netlify.toml`](./netlify.toml) 与 `public/_redirects`：
+
+```bash
+npm run build
+npx netlify deploy --prod --dir=dist
+```
+
+或连接 Git 仓库，构建命令 `npm run build`，发布目录 `dist`。
+
+### Cloudflare Pages
+
+- Build command：`npm run build`
+- Build output directory：`dist`
+- `public/_redirects` 会被复制到 `dist`，用于 `/* /index.html 200` 的 SPA 回退。
+
+> **HTTPS 是硬要求**：AES-256-GCM 依赖 Web Crypto，只在 HTTPS 或 localhost 下可用。用局域网 HTTP 地址访问会提示「本地加密存储不可用」。Vercel / Netlify / Cloudflare Pages 默认提供 HTTPS；自建 Nginx 请配置证书或放在 HTTPS 反向代理之后。
+
+### 持续集成
+
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) 在 push / PR 时执行：安装依赖 → `typecheck` → `test` → `build`，并保留 7 天构建产物。
 
 ## 设计还原
 

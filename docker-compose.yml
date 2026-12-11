@@ -1,0 +1,8 @@
+services:
+  lunae:
+    build: .
+    image: lunae:1.0.0
+    container_name: lunae-web
+    ports:
+      - "8081:80"
+    restart: unless-stopped

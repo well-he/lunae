@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Lunae 月月 — 温柔、私密的生理期记录 App（本地优先 PWA）",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vue-tsc -b && vite build",
@@ -11,7 +14,11 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.mjs",
+    "docker:build": "npm run build && docker build -t lunae:1.0.0 .",
+    "docker:up": "npm run build && docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f lunae"
   },
   "dependencies": {
     "dexie": "^4.0.11",
