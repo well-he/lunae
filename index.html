@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+    <meta name="description" content="Lunae 月月 — 温柔、私密的生理期记录与健康陪伴。数据只保存在你的手机里。" />
+    <meta name="theme-color" content="#FFF8FA" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="月月" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Lunae 月月 · 生理期记录</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #fff8fa;
+      }
+      #app {
+        min-height: 100dvh;
+      }
+      .boot {
+        min-height: 100dvh;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        color: #8f1f43;
+        font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      }
+      .boot .moon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #f47c9b;
+        box-shadow: inset -16px 6px 0 0 #fff8fa;
+        animation: boot-pulse 1.6s ease-in-out infinite;
+      }
+      .boot p {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+        color: #9a8a96;
+      }
+      @keyframes boot-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 0.9;
+        }
+        50% {
+          transform: scale(1.06);
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot .moon {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot">
+        <div class="moon"></div>
+        <p>月月正在准备…</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

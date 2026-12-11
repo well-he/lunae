@@ -1,0 +1,165 @@
+/* ============================================================
+   Lunae 设计令牌
+   四个主题：樱花粉 / 薰衣草紫 / 奶茶杏 / 深夜模式
+   颜色以 PRD 7.2 为基准，并按原型图的对比度做了加深处理
+   ============================================================ */
+
+:root {
+  --font-scale: 1;
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-number: 'SF Pro Rounded', 'PingFang SC', 'HarmonyOS Sans SC', system-ui, sans-serif;
+
+  --radius-card: 20px;
+  --radius-lg: 26px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --app-outside: #f6eef1;
+  --overlay: rgba(58, 40, 50, 0.42);
+  --danger: #b3261e;
+  color-scheme: light;
+}
+
+html[data-theme='sakura'] {
+  --bg: #fff8fa;
+  --bg-soft: #fff0f4;
+  --bg-deep: #ffe9f0;
+  --decor: #ffe4ec;
+  --decor-2: #f3eaff;
+  --card: #ffffff;
+  --card-muted: #fff6f9;
+  --text: #4a3b47;
+  --text-2: #6b5a66;
+  --text-3: #9a8a96;
+  --line: #f5e1e8;
+  --line-strong: #f0cfda;
+  --rose: #f47c9b;
+  --rose-strong: #c73a63;
+  --rose-soft: #ffe4ec;
+  --rose-line: #f5c9d6;
+  --rose-deep: #8f1f43;
+  --lav: #b8a4e3;
+  --lav-soft: #efe9fa;
+  --lav-line: #ded2f3;
+  --lav-deep: #4b3a72;
+  --milk: #ffd9b8;
+  --milk-soft: #fff0e3;
+  --milk-line: #f3dcc7;
+  --milk-deep: #8a5a2e;
+  --ok: #3f8f6b;
+  --ok-soft: #e7f5ee;
+  --shadow-card: 0 6px 18px rgba(244, 124, 155, 0.14);
+  --shadow-float: 0 18px 40px rgba(199, 58, 99, 0.18);
+  --shadow-soft: 0 2px 8px rgba(244, 124, 155, 0.1);
+  --frame-shadow: 0 30px 80px rgba(74, 59, 71, 0.2);
+}
+
+html[data-theme='lavender'] {
+  --bg: #faf8ff;
+  --bg-soft: #f3effd;
+  --bg-deep: #ece4fb;
+  --decor: #ede6fb;
+  --decor-2: #ffe6ee;
+  --card: #ffffff;
+  --card-muted: #f8f4ff;
+  --text: #3f3653;
+  --text-2: #6b617f;
+  --text-3: #9a90ad;
+  --line: #ece3f7;
+  --line-strong: #ddd0ef;
+  --rose: #9b7fd4;
+  --rose-strong: #6c4fb3;
+  --rose-soft: #ede6fb;
+  --rose-line: #dcd2f5;
+  --rose-deep: #43296f;
+  --lav: #8fa6dd;
+  --lav-soft: #eaf0fb;
+  --lav-line: #d5e0f6;
+  --lav-deep: #33487a;
+  --milk: #f0c9a8;
+  --milk-soft: #fbf0e6;
+  --milk-line: #eedcc9;
+  --milk-deep: #7d5637;
+  --ok: #3f8f6b;
+  --ok-soft: #e7f5ee;
+  --shadow-card: 0 6px 18px rgba(139, 111, 214, 0.14);
+  --shadow-float: 0 18px 40px rgba(108, 79, 179, 0.2);
+  --shadow-soft: 0 2px 8px rgba(139, 111, 214, 0.1);
+  --frame-shadow: 0 30px 80px rgba(63, 54, 83, 0.22);
+}
+
+html[data-theme='milktea'] {
+  --bg: #fffbf6;
+  --bg-soft: #fbf1e7;
+  --bg-deep: #f7e7d7;
+  --decor: #fbeadd;
+  --decor-2: #ede6fb;
+  --card: #ffffff;
+  --card-muted: #fdf7f1;
+  --text: #4b3f36;
+  --text-2: #6f6053;
+  --text-3: #a3917f;
+  --line: #f1e1d2;
+  --line-strong: #e8d2bd;
+  --rose: #d99a6c;
+  --rose-strong: #a9633a;
+  --rose-soft: #fbebdd;
+  --rose-line: #efd5be;
+  --rose-deep: #7a4423;
+  --lav: #c2a6d8;
+  --lav-soft: #f3ecf9;
+  --lav-line: #e4d7f0;
+  --lav-deep: #5c4275;
+  --milk: #e8b98c;
+  --milk-soft: #fbeedf;
+  --milk-line: #efddc8;
+  --milk-deep: #82562f;
+  --ok: #4f8a5f;
+  --ok-soft: #edf6ec;
+  --shadow-card: 0 6px 18px rgba(201, 144, 97, 0.16);
+  --shadow-float: 0 18px 40px rgba(169, 99, 58, 0.2);
+  --shadow-soft: 0 2px 8px rgba(201, 144, 97, 0.12);
+  --frame-shadow: 0 30px 80px rgba(75, 63, 54, 0.2);
+}
+
+html[data-theme='night'] {
+  --bg: #171219;
+  --bg-soft: #221a22;
+  --bg-deep: #2b2029;
+  --decor: #2d1f28;
+  --decor-2: #241f33;
+  --card: #221b24;
+  --card-muted: #1d161e;
+  --text: #f4e9ee;
+  --text-2: #c9b7c1;
+  --text-3: #9c8994;
+  --line: #382d36;
+  --line-strong: #4a3a46;
+  --rose: #f58fab;
+  --rose-strong: #f06a92;
+  --rose-soft: #3a2731;
+  --rose-line: #4e3541;
+  --rose-deep: #ffd3df;
+  --lav: #b8a4e3;
+  --lav-soft: #2c2540;
+  --lav-line: #40365a;
+  --lav-deep: #d9ccf5;
+  --milk: #e7b78d;
+  --milk-soft: #33281f;
+  --milk-line: #4a3a2c;
+  --milk-deep: #f2d3b4;
+  --ok: #6fc79b;
+  --ok-soft: #1f332a;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --frame-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  --app-outside: #0d0a0f;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --danger: #ff8a80;
+  color-scheme: dark;
+}

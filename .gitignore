@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+
+# 生成物 / 本地验证
+_shots/
+_design/
+*.local
+*.log
+.DS_Store
+
+# 环境变量
+.env
+.env.*
+
+*.tsbuildinfo
