@@ -7,6 +7,7 @@ import fs from 'node:fs'
  */
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const BASE = process.env.BASE_URL || 'http://localhost:8081'
+const APP_VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version
 fs.mkdirSync('_shots', { recursive: true })
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--disable-gpu'] })
 const context = await browser.newContext({
@@ -41,6 +42,30 @@ await next.click()
 await page.waitForTimeout(1500)
 console.log('home', await page.locator('h1').first().innerText())
 console.log('url', page.url())
+
+// 反馈：生成并下载，确认版本与内容
+await page.goto(`${BASE}/feedback`, { waitUntil: 'networkidle' })
+await page.waitForTimeout(400)
+await page.locator('textarea').fill('部署冒烟测试：检查反馈生成与下载是否正常。')
+await page.getByRole('button', { name: '生成反馈', exact: true }).click()
+await page.waitForTimeout(400)
+const [feedbackDownload] = await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button', { name: /下载反馈文件/ }).click(),
+])
+const feedbackPath = '_shots/deployed-feedback.txt'
+await feedbackDownload.saveAs(feedbackPath)
+const feedbackText = fs.readFileSync(feedbackPath, 'utf8')
+console.log(
+  'feedback',
+  JSON.stringify({
+    hasDescription: feedbackText.includes('部署冒烟测试'),
+    hasVersion: feedbackText.includes(`应用版本：${APP_VERSION}`),
+    hasHealthData: feedbackText.includes('经期第') || feedbackText.includes('腹痛'),
+  }),
+)
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+await page.waitForTimeout(700)
 
 const storage = await page.evaluate(async () => {
   const open = () =>

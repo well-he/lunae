@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import PageHeader from '@/components/ui/PageHeader.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { APP_VERSION, buildDateLabel } from '@/lib/appInfo'
 
-const version = '1.0.0'
-const buildDate = '2026-12-11'
+const version = APP_VERSION
+const buildDate = buildDateLabel()
 </script>
 
 <template>
@@ -87,6 +88,10 @@ const buildDate = '2026-12-11'
     </section>
 
     <div class="about-links">
+      <RouterLink to="/feedback" class="btn btn--ghost">
+        <AppIcon name="bug" :size="17" />
+        问题与建议反馈
+      </RouterLink>
       <RouterLink to="/privacy" class="btn btn--ghost">
         <AppIcon name="shield" :size="17" />
         隐私与数据说明

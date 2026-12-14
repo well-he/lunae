@@ -12,6 +12,7 @@ import { GOAL_LABEL, GOAL_OPTIONS, THEME_OPTIONS } from '@/domain/options'
 import { downloadIcs, icsPreview } from '@/data/ics'
 import { downloadLogsCsv } from '@/data/backup'
 import { formatCN, formatTimestamp } from '@/lib/date'
+import { APP_VERSION } from '@/lib/appInfo'
 import type { DarkModePref, Goal, ReminderSettings, ThemeId } from '@/domain/types'
 
 const store = useCycleStore()
@@ -386,6 +387,10 @@ async function startInstall(): Promise<void> {
     <section class="group">
       <p class="section-label">更多</p>
       <div class="list-card">
+        <button class="list-row" type="button" @click="router.push('/feedback')">
+          <span class="row-label">问题与建议反馈<span class="tiny">遇到异常或有想法？告诉我们</span></span>
+          <span class="list-row__value"><AppIcon name="chevron-right" :size="14" /></span>
+        </button>
         <button class="list-row" type="button" @click="router.push('/discover')">
           <span class="row-label">了解你的身体<span class="tiny">护理、饮食和什么时候该看医生</span></span>
           <span class="list-row__value"><AppIcon name="chevron-right" :size="14" /></span>
@@ -400,7 +405,7 @@ async function startInstall(): Promise<void> {
         </button>
         <button class="list-row" type="button" @click="router.push('/about')">
           <span>关于月月</span>
-          <span class="list-row__value">v1.0<AppIcon name="chevron-right" :size="14" /></span>
+          <span class="list-row__value">v{{ APP_VERSION }}<AppIcon name="chevron-right" :size="14" /></span>
         </button>
       </div>
     </section>

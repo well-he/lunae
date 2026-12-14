@@ -27,6 +27,11 @@
   </tr>
 </table>
 
+<p align="center">
+  <img src="./docs/screenshots/feedback.png" width="260" alt="问题反馈" /><br />
+  <sub>问题 / BUG 反馈 · 本地生成报告，可选择分享、复制、下载或邮件发送</sub>
+</p>
+
 ## 快速开始
 
 要求 Node.js 20.19+（推荐 22 / 24）与 npm。
@@ -75,11 +80,32 @@ npm run docker:up    # 或用 Docker 生产部署到 http://localhost:8081
 - 我的：周期参数、使用目的、4 套主题（樱花粉/薰衣草紫/奶茶杏/深夜模式）、深色模式与字号、提醒开关与时间、.ics 日历导出、备份/恢复、CSV、删除全部数据、隐私说明、安装指引。
 - 首次引导：3 页欢迎 → 使用目的 → 上次经期日期（可跳过）→ 周期设置（含黄体期高级设置）→ 提醒 → 隐私明示同意；完成后申请持久化存储。
 
+### 问题 / BUG 反馈
+- 入口：我的 → 问题与建议反馈；关于页也有入口。
+- 填写问题类型、发生页面、标题、详细描述和可选联系方式；草稿自动保存在本机，可随时清空。
+- 可选附加环境信息：应用版本、构建时间、浏览器、系统、语言、视口、显示模式、主题和当前路由；**不包含任何经期、症状、体温等健康记录**，生成前可在页面里预览。
+- 生成反馈后可选择：分享到其他 App（Web Share）、复制内容、下载 `.txt` 文件；若构建时配置了 `VITE_FEEDBACK_EMAIL`，还会出现「发送邮件」入口。
+- 月月不会自动上传反馈；只有你主动分享、复制、下载或发邮件时，内容才会离开设备。
+
 ### PWA / 离线 / 隐私
 - `vite-plugin-pwa` 生成 manifest 与 Service Worker，预缓存应用、图表与图标，支持离线打开；有更新时提示刷新。
 - 无账号、无后端、无第三方统计或广告脚本。
 - 记录写入 IndexedDB 前使用 **AES-256-GCM** 加密；密钥本机生成，优先以不可导出的 `CryptoKey` 保存在 IndexedDB；每条记录以 `表名:ID` 作为 AAD，避免跨记录替换。
 - 本地备份 JSON（明文，便于换机，界面会提示妥善保管）、恢复、CSV、一键删除；`navigator.storage.persist()` 降低数据被清理概率。
+
+### 可选配置：反馈收件邮箱
+
+未配置时，反馈页面提供分享 / 复制 / 下载，由你自行发送给开发者。配置邮箱后，会多一个「发送邮件」入口：
+
+```bash
+# bash / zsh
+VITE_FEEDBACK_EMAIL=feedback@example.com npm run build
+
+# PowerShell
+$env:VITE_FEEDBACK_EMAIL = "feedback@example.com"; npm run build
+```
+
+该值会打进前端产物，**不要放密码或私密地址**；留空则完全隐藏邮件入口。
 
 ## 预测算法
 
@@ -108,24 +134,24 @@ src/
 ├─ domain/        # 类型、日期之外的纯业务：预测、周期编辑、统计、提醒、贴士、校验
 ├─ data/          # Dexie、加密、仓库、备份/CSV、ICS、科普内容、演示数据
 ├─ stores/        # 周期状态与 UI 状态
-├─ views/         # 首页、日历、记录、统计、我的、引导、发现、报告、数据、隐私、关于
+├─ views/         # 首页、日历、记录、统计、我的、引导、发现、报告、数据、隐私、反馈、关于
 ├─ components/    # 周期环、TabBar、BottomSheet、图表、开关、Toast 等
 ├─ composables/   # 外观主题、图表配色、Teleport 目标、安装提示
 ├─ styles/        # 设计令牌（4 主题）与基础样式
 └─ pwa/           # Service Worker 注册与更新
-tests/            # 日期、预测、周期编辑、提醒、备份/ICS/CSV（53 个用例）
+tests/            # 日期、预测、周期编辑、提醒、反馈、备份/ICS/CSV（59 个用例）
 scripts/          # 图标生成、可视化与端到端验证脚本
 ```
 
 ## 测试与验证
 
 ```bash
-npm test                    # 53 个单元测试
+npm test                    # 59 个单元测试
 npm run typecheck           # vue-tsc
 npm run build               # 生产构建
 
 # 端到端（需先启动 npm run dev）
-node scripts/verify.mjs     # 交互、加密落盘、备份恢复、CSV、PDF、引导、删除全部数据
+node scripts/verify.mjs     # 交互、加密落盘、反馈、备份恢复、CSV、PDF、引导、删除全部数据
 node scripts/visual.mjs     # 多页面/滚动/主题截图 → _shots/
 node scripts/print-shot.mjs # 打印版报告截图
 
@@ -152,7 +178,7 @@ npm run docker:logs    # 查看容器日志
 npm run docker:down    # 停止并移除容器
 ```
 
-- 镜像：`lunae:1.0.0`，基于 `nginx:alpine`，直接托管宿主机构建好的 `dist/`（`docker:up` 会先执行 `npm run build`）。
+- 镜像：`lunae:1.1.0`，基于 `nginx:alpine`，直接托管宿主机构建好的 `dist/`（`docker:up` 会先执行 `npm run build`）。
 - 这种方式不依赖 Node 构建镜像，内网/离线环境只需提前准备 `nginx:alpine`。
 - Nginx 配置见 [`deploy/nginx.conf`](./deploy/nginx.conf)：SPA fallback、gzip、静态资源长期缓存、`index.html`/`sw.js` 不缓存、CSP 与安全响应头。
 - 容器无持久化卷：经期数据在用户浏览器里，不在服务器上，重建容器不会丢用户数据。

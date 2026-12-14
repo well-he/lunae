@@ -1,7 +1,7 @@
 services:
   lunae:
     build: .
-    image: lunae:1.0.0
+    image: lunae:1.1.0
     container_name: lunae-web
     ports:
       - "8081:80"

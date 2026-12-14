@@ -69,6 +69,12 @@ const routes: RouteRecordRaw[] = [
     meta: { hideTabs: true, title: '隐私与数据' },
   },
   {
+    path: '/feedback',
+    name: 'feedback',
+    component: () => import('@/views/FeedbackView.vue'),
+    meta: { hideTabs: true, title: '问题反馈' },
+  },
+  {
     path: '/about',
     name: 'about',
     component: () => import('@/views/AboutView.vue'),

@@ -5,6 +5,7 @@ import path from 'node:path'
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const BASE = process.env.BASE_URL || 'http://localhost:5173'
 const outDir = path.resolve('_shots')
+const APP_VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version
 fs.mkdirSync(outDir, { recursive: true })
 
 const browser = await chromium.launch({
@@ -84,21 +85,42 @@ const days = await page.$$eval('.day', (nodes) =>
     cls: node.className,
   })),
 )
-const ovulation = days.find((day) => day.label.startsWith('2026年12月25日'))
-const fertile24 = days.find((day) => day.label.startsWith('2026年12月24日'))
-const fertile26 = days.find((day) => day.label.startsWith('2026年12月26日'))
-const predicted = days.find((day) => day.label.startsWith('2027年1月8日'))
-check('排卵日标记', Boolean(ovulation?.cls.includes('day--ovulation')), ovulation?.cls ?? '')
-check('易孕期 12/24', Boolean(fertile24?.cls.includes('day--fertile')), fertile24?.cls ?? '')
-check('易孕期 12/26', Boolean(fertile26?.cls.includes('day--fertile')), fertile26?.cls ?? '')
-check('预测经期标记', Boolean(predicted?.cls.includes('day--predicted')), predicted?.cls ?? '')
+const ovulation = days.find((day) => day.cls.includes('day--ovulation'))
+const fertileDays = days.filter((day) => day.cls.includes('day--fertile'))
+let predicted = days.find((day) => day.cls.includes('day--predicted'))
+for (let month = 0; month < 3 && !predicted; month += 1) {
+  await page.getByRole('button', { name: '下个月' }).click()
+  await page.waitForTimeout(400)
+  const nextDays = await page.$$eval('.day', (nodes) =>
+    nodes.map((node) => ({ label: node.getAttribute('aria-label') ?? '', cls: node.className })),
+  )
+  predicted = nextDays.find((day) => day.cls.includes('day--predicted'))
+}
+await page.getByRole('button', { name: '回到今天' }).click()
+await page.waitForTimeout(400)
+check('排卵日标记', Boolean(ovulation), ovulation?.cls ?? '')
+check('易孕期标记', fertileDays.length >= 4, `${fertileDays.length} 天`)
+check('预测经期标记', Boolean(predicted), predicted?.cls ?? '')
 await page.screenshot({ path: path.join(outDir, 'verify-calendar.png') })
 
-// 补记经期
+// 补记经期：选择当前月份里两个非经期日期，避免依赖具体日期
 await page.getByRole('button', { name: '补记经期' }).click()
 await page.waitForTimeout(300)
-await page.getByRole('button', { name: /^2026年12月1日/ }).click()
-await page.getByRole('button', { name: /^2026年12月2日/ }).click()
+const pickIndices = await page.$$eval('.day', (nodes) =>
+  nodes
+    .map((node, index) => ({ index, cls: node.className }))
+    .filter(
+      (item) =>
+        !item.cls.includes('day--outside') &&
+        !item.cls.includes('day--period') &&
+        !item.cls.includes('day--predicted'),
+    )
+    .slice(0, 2)
+    .map((item) => item.index),
+)
+if (pickIndices.length < 2) throw new Error('日历中没有足够的空闲日期用于补记测试')
+await page.locator('.day').nth(pickIndices[0]).click()
+await page.locator('.day').nth(pickIndices[1]).click()
 const selectedText = await page.locator('.backfill-bar strong').innerText()
 check('补记选择计数', selectedText.includes('2'), selectedText)
 await page.getByRole('button', { name: '确认补记' }).click()
@@ -149,6 +171,36 @@ await page.waitForTimeout(1600)
 const charts = await page.locator('.chart canvas').count()
 check('统计图表渲染', charts >= 3, `${charts} charts`)
 await page.screenshot({ path: path.join(outDir, 'verify-stats.png') })
+
+// 问题反馈：填写、生成、下载，并确认不包含健康记录
+await page.goto(`${BASE}/feedback`, { waitUntil: 'networkidle' })
+await page.waitForTimeout(500)
+await page.getByRole('button', { name: '界面显示', exact: true }).click()
+await page.locator('.form-card select').selectOption('日历')
+await page.locator('textarea').fill('测试反馈：日历切换月份时偶尔卡顿，希望帮忙看看。')
+await page.waitForTimeout(300)
+await page.screenshot({ path: path.join(outDir, 'verify-feedback-page.png') })
+await page.getByRole('button', { name: '生成反馈', exact: true }).click()
+await page.waitForTimeout(500)
+check('反馈发送面板', await page.locator('.sheet__panel').isVisible())
+await page.screenshot({ path: path.join(outDir, 'verify-feedback.png') })
+const [feedbackDownload] = await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button', { name: /下载反馈文件/ }).click(),
+])
+const feedbackPath = path.resolve(outDir, 'feedback.txt')
+await feedbackDownload.saveAs(feedbackPath)
+const feedbackText = fs.readFileSync(feedbackPath, 'utf8')
+check(
+  '反馈报告内容',
+  feedbackText.includes('测试反馈') &&
+    feedbackText.includes('类型：界面显示') &&
+    feedbackText.includes(`应用版本：${APP_VERSION}`),
+)
+check(
+  '反馈不含健康数据',
+  !feedbackText.includes('腹痛') && !feedbackText.includes('经期第') && !feedbackText.includes('36.5'),
+)
 
 // 主题：深夜模式
 await page.goto(`${BASE}/me`, { waitUntil: 'networkidle' })

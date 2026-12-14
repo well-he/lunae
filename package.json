@@ -1,7 +1,7 @@
 {
   "name": "lunae",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Lunae 月月 — 温柔、私密的生理期记录 App（本地优先 PWA）",
   "engines": {
@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "icons": "node scripts/gen-icons.mjs",
-    "docker:build": "npm run build && docker build -t lunae:1.0.0 .",
+    "docker:build": "npm run build && docker build -t lunae:1.1.0 .",
     "docker:up": "npm run build && docker compose up -d --build",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f lunae"

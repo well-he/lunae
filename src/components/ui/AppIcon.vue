@@ -37,6 +37,8 @@ type IconName =
   | 'refresh'
   | 'calendar-plus'
   | 'cloud'
+  | 'bug'
+  | 'copy'
 
 const props = withDefaults(
   defineProps<{
@@ -89,6 +91,8 @@ const ICONS: Record<string, string> = {
   share: '<path d="M12 15.5V4M8 8l4-4 4 4M5 13v6.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V13"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20.5 4v5h-5"/>',
   cloud: '<path d="M7 18.5a4 4 0 0 1-.6-8A5.5 5.5 0 0 1 17.2 9h.3a4.5 4.5 0 0 1 .5 9H7z"/>',
+  bug: '<rect x="8" y="8" width="8" height="11" rx="4"/><path d="M8 11H4M20 11h-4M8 16H4M20 16h-4M9.5 5.5 11 8M14.5 5.5 13 8M12 8v11"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v6.5A2.5 2.5 0 0 0 6 15h3"/>',
 }
 
 const inner = computed(() => ICONS[props.name] ?? ICONS.info)
